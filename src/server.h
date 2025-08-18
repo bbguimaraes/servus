@@ -1,0 +1,13 @@
+#ifndef SERVUS_SERVER_H
+#define SERVUS_SERVER_H
+
+#include <stdbool.h>
+
+struct server {
+};
+
+bool server_init(struct server *s);
+bool server_destroy(struct server *s);
+bool server_exec(struct server *s);
+
+#endif
