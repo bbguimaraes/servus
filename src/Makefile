@@ -1,7 +1,8 @@
 CFLAGS = -std=c17 -O2 -g3 -Wall -Wextra -Wpedantic -Wconversion
 OUTPUT_OPTION = -MMD -MP -o $@
 
-OBJECTS =
+OBJECTS = \
+	main.o
 
 .PHONY: all clean
 all: servus
