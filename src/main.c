@@ -17,7 +17,9 @@ static void usage(const char *const *argv) {
 }
 
 static bool cmd_server(void) {
-    struct server server = {0};
+    struct server server = {
+        .socket = -1,
+    };
     if(!server_init(&server))
         return false;
     bool ret = true;

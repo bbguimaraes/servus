@@ -3,7 +3,11 @@
 
 #include <stdbool.h>
 
+#include <strata/os/const.h>
+
 struct server {
+    int socket;
+    char socket_path[STRATA_MAX_PATH];
 };
 
 bool server_init(struct server *s);
