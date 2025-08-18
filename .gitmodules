@@ -1,0 +1,3 @@
+[submodule "strata"]
+    path = external/strata
+    url = https://git.bbguimaraes.com/strata.git
