@@ -14,13 +14,18 @@
 static_assert(STRATA_SIGNALFD_MSG_SIZE <= BUFFER_SIZE);
 
 static bool process_socket(struct server *s, char buffer[static BUFFER_SIZE]) {
-    (void)buffer;
     const int fd = socket_accept(s->socket_path, s->socket);
     if(fd == -1)
         return false;
-    if(!file_close(fd))
-        return false;
-    return true;
+    bool ret = false;
+    size_t n = BUFFER_SIZE - 1;
+    if(!file_read(fd, buffer, &n))
+        goto end;
+    buffer[n] = 0;
+    ret = true;
+end:
+    ret = file_close(fd) && ret;
+    return ret;
 }
 
 bool server_init(struct server *s) {
