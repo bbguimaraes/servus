@@ -2,6 +2,7 @@
 
 #include <strata/os/const.h>
 #include <strata/os/io.h>
+#include <strata/util.h>
 
 bool server_init(struct server *s) {
     (void)s;
@@ -22,12 +23,20 @@ bool server_exec(struct server *s) {
     bool ret = false;
     char buffer[STRATA_SIGNALFD_MSG_SIZE];
     for(;;) {
-        if(!file_read_all(sig, buffer, sizeof(buffer)))
+        enum { SIGNAL };
+        const int fds[] = {[SIGNAL] = sig};
+        const int *fd = file_poll(ARRAY_SIZE(fds), fds);
+        switch(fd - fds) {
+        case SIGNAL:
+            if(!file_read_all(sig, buffer, sizeof(buffer)))
+                goto err;
+            ret = true;
             goto end;
-        break;
+        }
     }
-    ret = true;
 end:
+    ret = true;
+err:
     ret = signal_restore_mask(&sig_mask) && ret;
     ret = file_close(sig) && ret;
     return ret;
