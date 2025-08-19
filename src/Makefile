@@ -7,6 +7,7 @@ LDFLAGS = \
 	-L ../external/strata/src/
 LDLIBS = \
 	$(shell pkg-config --libs lua) \
+	$(shell pkg-config --libs libnotify) \
 	-lstrata
 OUTPUT_OPTION = -MMD -MP -o $@
 
