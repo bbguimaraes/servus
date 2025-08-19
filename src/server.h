@@ -12,7 +12,7 @@ struct server {
     lua_State *L;
     int socket;
     uint8_t flags;
-    char socket_path[STRATA_MAX_PATH];
+    char conf_path[STRATA_MAX_PATH], socket_path[STRATA_MAX_PATH];
 };
 
 bool server_init(struct server *s);

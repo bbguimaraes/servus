@@ -38,10 +38,20 @@ end:
 }
 
 bool server_init(struct server *s) {
+    char *const dst = os_conf_dir(s->conf_path, NULL);
+    if(!dst)
+        return false;
+    if(!path_join(
+        s->conf_path, (size_t)(dst - s->conf_path),
+        "", "servus", "init.lua", NULL
+    ))
+        return false;
     if(!path_join(s->socket_path, 0, SOCKET_PATH, NULL))
         return false;
     lua_State *const L = s->L = lua_create();
     if(!L)
+        goto err;
+    if(!lua_exec_file(L, s->conf_path))
         goto err;
     const int backlog = 8;
     const int socket = s->socket = socket_create_unix(s->socket_path, backlog);
