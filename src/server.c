@@ -3,6 +3,7 @@
 #include <assert.h>
 #include <string.h>
 
+#include <strata/lua.h>
 #include <strata/os/const.h>
 #include <strata/os/io.h>
 #include <strata/os/path.h>
@@ -29,6 +30,7 @@ static bool process_socket(struct server *s, char buffer[static BUFFER_SIZE]) {
     if(!file_read(fd, buffer, &n))
         goto end;
     buffer[n] = 0;
+    (void)lua_exec_str(s->L, buffer);
     ret = true;
 end:
     ret = file_close(fd) && ret;
