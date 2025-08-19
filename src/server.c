@@ -13,6 +13,10 @@
 
 static_assert(STRATA_SIGNALFD_MSG_SIZE <= BUFFER_SIZE);
 
+enum flags {
+    EXIT = 1u << 0,
+};
+
 static bool process_socket(struct server *s, char buffer[static BUFFER_SIZE]) {
     const int fd = socket_accept(s->socket_path, s->socket);
     if(fd == -1)
@@ -49,27 +53,25 @@ bool server_exec(struct server *s) {
     const int sig = signal_fd(-1, &sig_mask, STRATA_SIGINT, 0);
     if(sig == -1)
         return false;
-    bool ret = false;
     char buffer[BUFFER_SIZE];
-    for(;;) {
+    while(!(s->flags & EXIT)) {
         enum { SIGNAL, SOCKET };
         const int fds[] = {[SIGNAL] = sig, [SOCKET] = s->socket};
         const int *fd = file_poll(ARRAY_SIZE(fds), fds);
         switch(fd - fds) {
         case SIGNAL:
             if(!file_read_all(sig, buffer, STRATA_SIGNALFD_MSG_SIZE))
-                goto err;
-            ret = true;
-            goto end;
+                goto end;
+            s->flags |= EXIT;
+            break;
         case SOCKET:
             if(!process_socket(s, buffer))
-                goto err;
+                goto end;
             break;
         }
     }
 end:
-    ret = true;
-err:
+    bool ret = s->flags & EXIT;
     ret = signal_restore_mask(&sig_mask) && ret;
     ret = file_close(sig) && ret;
     return ret;

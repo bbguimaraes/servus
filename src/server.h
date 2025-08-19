@@ -2,11 +2,13 @@
 #define SERVUS_SERVER_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #include <strata/os/const.h>
 
 struct server {
     int socket;
+    uint8_t flags;
     char socket_path[STRATA_MAX_PATH];
 };
 
