@@ -15,5 +15,6 @@ struct server {
 bool server_init(struct server *s);
 bool server_destroy(struct server *s);
 bool server_exec(struct server *s);
+bool server_send(const char *cmd);
 
 #endif

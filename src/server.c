@@ -1,6 +1,7 @@
 #include "server.h"
 
 #include <assert.h>
+#include <string.h>
 
 #include <strata/os/const.h>
 #include <strata/os/io.h>
@@ -74,5 +75,18 @@ end:
     bool ret = s->flags & EXIT;
     ret = signal_restore_mask(&sig_mask) && ret;
     ret = file_close(sig) && ret;
+    return ret;
+}
+
+bool server_send(const char *cmd) {
+    char path[STRATA_MAX_PATH];
+    if(!path_join(path, 0, SOCKET_PATH, NULL))
+        return false;
+    const int socket = socket_connect(path);
+    if(socket == -1)
+        return false;
+    bool ret = true;
+    ret = file_write_all(socket, cmd, strlen(cmd)) && ret;
+    ret = file_close(socket) && ret;
     return ret;
 }

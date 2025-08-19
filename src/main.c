@@ -12,7 +12,8 @@ static void usage(const char *const *argv) {
 "Commands:\n"
 "\n"
 "    help:                  this help\n"
-"    server:                process requests\n",
+"    server:                process requests\n"
+"    msg TEXT:              send a message to server process\n",
         *argv);
 }
 
@@ -28,11 +29,19 @@ static bool cmd_server(void) {
     return ret;
 }
 
+static bool cmd_send(const char *const *argv) {
+    if(!argv[2])
+        return usage(argv), false;
+    return server_send(argv[2]);
+}
+
 int main(int argc, const char *const *argv) {
     (void)argc;
     if(!argv[1] || strcmp(argv[1], "help") == 0)
         return usage(argv), 0;
     if(strcmp(argv[1], "server") == 0)
         return !cmd_server();
+    if(strcmp(argv[1], "msg") == 0)
+        return !cmd_send(argv);
     return usage(argv), 1;
 }
