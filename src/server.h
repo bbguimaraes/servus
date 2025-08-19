@@ -6,7 +6,10 @@
 
 #include <strata/os/const.h>
 
+typedef struct lua_State lua_State;
+
 struct server {
+    lua_State *L;
     int socket;
     uint8_t flags;
     char socket_path[STRATA_MAX_PATH];

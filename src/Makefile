@@ -6,10 +6,12 @@ CFLAGS = -std=c17 -O2 -g3 -Wall -Wextra -Wpedantic -Wconversion
 LDFLAGS = \
 	-L ../external/strata/src/
 LDLIBS = \
+	$(shell pkg-config --libs lua) \
 	-lstrata
 OUTPUT_OPTION = -MMD -MP -o $@
 
 OBJECTS = \
+	lua.o \
 	main.o \
 	server.o
 

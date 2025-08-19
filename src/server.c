@@ -9,6 +9,8 @@
 #include <strata/os/socket.h>
 #include <strata/util.h>
 
+#include "lua.h"
+
 #define SOCKET_PATH "socket"
 #define BUFFER_SIZE 4096
 
@@ -36,16 +38,23 @@ end:
 bool server_init(struct server *s) {
     if(!path_join(s->socket_path, 0, SOCKET_PATH, NULL))
         return false;
+    lua_State *const L = s->L = lua_create();
+    if(!L)
+        goto err;
     const int backlog = 8;
     const int socket = s->socket = socket_create_unix(s->socket_path, backlog);
     if(socket == -1)
-        return false;
+        goto err;
     return true;
+err:
+    lua_destroy(L);
+    return false;
 }
 
 bool server_destroy(struct server *s) {
     bool ret = true;
     ret = socket_destroy(s->socket_path, s->socket) && ret;
+    lua_destroy(s->L);
     return ret;
 }
 
